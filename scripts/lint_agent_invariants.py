@@ -89,11 +89,20 @@ def check_agents_doc(root: Path) -> list[str]:
     return problems
 
 
+def check_no_stray_scratch_files(root: Path) -> list[str]:
+    problems: list[str] = []
+    for entry in sorted(root.iterdir()):
+        if entry.name.startswith((".git-baseline", ".verification-tmp")) or entry.name.endswith(".tmp"):
+            problems.append(f"stray scratch artifact in repo root: {entry.name}")
+    return problems
+
+
 def run_all(root: Path) -> int:
     problems: list[str] = []
     problems.extend(check_claude_pointer(root))
     problems.extend(check_rust_invariants(root))
     problems.extend(check_agents_doc(root))
+    problems.extend(check_no_stray_scratch_files(root))
     if problems:
         for p in problems:
             print(f"FAIL: {p}", file=sys.stderr)

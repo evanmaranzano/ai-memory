@@ -49,6 +49,13 @@ class AiMemoryInvariantTests(unittest.TestCase):
             probs = lai.check_agents_doc(root)
             self.assertTrue(any("docs/nope.md" in p for p in probs))
 
+    def test_negative_stray_scratch_artifact_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / ".git-baseline-main.rs").write_text("//", encoding="utf-8")
+            (root / ".verification-tmp").mkdir()
+            self.assertEqual(len(lai.check_no_stray_scratch_files(root)), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
