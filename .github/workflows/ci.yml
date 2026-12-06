@@ -502,6 +502,14 @@ jobs:
       - run: cargo audit --file companions/ai-memory-client/Cargo.lock
       - run: cargo audit --file companions/ai-memory-wikisync/Cargo.lock
 
+  agent-invariants:
+    name: agent invariants
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 scripts/lint_agent_invariants.py
+      - run: python3 -m unittest tests/test_agent_invariants.py
+
   gitleaks:
     name: gitleaks (secret scan)
     runs-on: ubuntu-latest
